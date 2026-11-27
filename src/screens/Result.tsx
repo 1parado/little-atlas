@@ -80,6 +80,7 @@ export function Result({
               accent={career.accent}
               seed={career.id.length * 31 + baby.month}
               onOpen={onLightbox}
+              prefetchPoster
             />
           </motion.div>
 

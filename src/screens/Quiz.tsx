@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
+import { PrefetchArt, captureImage, responsiveImgProps, ResponsiveSources } from '../components/ResponsiveArt'
 import { QUESTIONS } from '../data/questions'
 import type { Answers } from '../data/types'
-import { assetUrl } from '../lib/asset'
 
 const ease = [0.22, 1, 0.36, 1] as const
+const QUIZ_SIZES = '(max-width: 720px) 92vw, 520px'
 
 export function Quiz({
   index,
@@ -24,6 +25,7 @@ export function Quiz({
   canNext: boolean
 }) {
   const q = QUESTIONS[index]
+  const nextQ = QUESTIONS[index + 1]
   const picked = answers[q.id]
   const touch = useRef<{ x: number; y: number } | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -128,14 +130,18 @@ export function Quiz({
             style={{ outline: 'none' }}
           >
             <div className="q-art">
-              <img
-                src={assetUrl(`art/quiz/${q.id}.jpg`)}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                loading="lazy"
-                decoding="async"
-              />
+              <picture>
+                <ResponsiveSources src={`art/quiz/${q.id}.jpg`} sizes={QUIZ_SIZES} />
+                <img
+                  {...responsiveImgProps(`art/quiz/${q.id}.jpg`, QUIZ_SIZES)}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={(e) => captureImage(e.currentTarget)}
+                />
+              </picture>
             </div>
 
             <div className="q-topic">
@@ -188,6 +194,10 @@ export function Quiz({
           </button>
         </div>
       </div>
+
+      {nextQ && (
+        <PrefetchArt key={nextQ.id} src={`art/quiz/${nextQ.id}.jpg`} sizes={QUIZ_SIZES} />
+      )}
     </div>
   )
 }

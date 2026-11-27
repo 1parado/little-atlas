@@ -1,8 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ArtSpec } from '../data/types'
-import { assetUrl } from '../lib/asset'
+import { artOriginal, artVariant } from '../lib/asset'
+import { prefetchImage } from '../lib/imageCache'
 import { useTilt3D } from '../lib/useTilt3D'
+import { captureImage, responsiveImgProps, ResponsiveSources } from './ResponsiveArt'
 import { PlaceholderArt, type LightboxItem } from './Lightbox'
+
+const ART_SIZES = '(max-width: 720px) 92vw, 620px'
 
 /**
  * 图片卡：点击放大查看（灯箱内可再点击翻到背面看寄语）。
@@ -15,6 +19,7 @@ export function ArtFrame({
   onOpen,
   className = '',
   tilt = true,
+  prefetchPoster = false,
 }: {
   art: ArtSpec
   accent: string
@@ -22,13 +27,25 @@ export function ArtFrame({
   onOpen: (item: LightboxItem) => void
   className?: string
   tilt?: boolean
+  /** 结果页提前加载 1600 图，海报页直接复用缓存 */
+  prefetchPoster?: boolean
 }) {
   const [failed, setFailed] = useState(false)
-  const src = assetUrl(art.src)
+  const lightboxSrc = artVariant(art.src, 960, 'webp')
   const ref = useTilt3D<HTMLDivElement>({ maxTilt: 7, enabled: tilt })
 
+  useEffect(() => {
+    if (prefetchPoster && !failed) prefetchImage(artOriginal(art.src))
+  }, [art.src, prefetchPoster, failed])
+
   const open = () => {
-    onOpen({ src: failed ? undefined : src, alt: art.alt, caption: art.caption, accent, seed })
+    onOpen({
+      src: failed ? undefined : lightboxSrc,
+      alt: art.alt,
+      caption: art.caption,
+      accent,
+      seed,
+    })
   }
 
   return (
@@ -44,13 +61,17 @@ export function ArtFrame({
             {failed ? (
               <PlaceholderArt item={{ alt: art.alt, accent, seed }} />
             ) : (
-              <img
-                src={src}
-                alt={art.alt}
-                loading="lazy"
-                decoding="async"
-                onError={() => setFailed(true)}
-              />
+              <picture>
+                <ResponsiveSources src={art.src} sizes={ART_SIZES} />
+                <img
+                  {...responsiveImgProps(art.src, ART_SIZES)}
+                  alt={art.alt}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={(e) => captureImage(e.currentTarget)}
+                  onError={() => setFailed(true)}
+                />
+              </picture>
             )}
           </span>
         </span>

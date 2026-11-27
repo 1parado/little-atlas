@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Baby } from '../data/types'
-import { assetUrl } from '../lib/asset'
+import { artOriginal } from '../lib/asset'
+import { getCachedImage, loadCorsImage } from '../lib/imageCache'
 import { drawPoster, withFonts } from '../lib/poster'
 import { fill, type ScoreResult } from '../lib/scoring'
 
@@ -24,10 +25,7 @@ export function Poster({
 
     withFonts(() => {
       if (dead) return
-      const src = assetUrl(result.career.art.src)
-      const img = new Image()
-      img.crossOrigin = 'anonymous'
-      img.decoding = 'async'
+      const src = artOriginal(result.career.art.src)
       const draw = (art: HTMLImageElement | null) => {
         if (dead) return
         drawPoster(canvas, {
@@ -49,10 +47,9 @@ export function Poster({
         }, 'image/png')
       }
 
-      img.onload = () => draw(img)
-      img.onerror = () => draw(null)
-      img.src = src
-      if (img.complete && img.naturalWidth > 0) draw(img)
+      const cached = getCachedImage(src)
+      if (cached) draw(cached)
+      else void loadCorsImage(src).then(draw)
     })
 
     return () => {

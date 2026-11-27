@@ -23,7 +23,7 @@ npm run preview
 ## 线上地址
 
 - GitHub Pages：<https://1parado.github.io/little-atlas/>
-- 图片加速：生产环境的 `public/art/*` 统一走 jsDelivr CDN（见 `src/lib/asset.ts`），本地开发仍走项目内图片。
+- 图片加速：生产环境的 `public/art/*` 走 jsDelivr，并固定引用 `art-v1` tag（见 `src/lib/asset.ts`）；每张图按 640/960/1600 三档 WebP/AVIF 通过 `srcset` 加载，本地开发仍走项目内图片。
 - 部署方式：推送到 `main` 后由 `.github/workflows/deploy.yml` 自动构建并发布。
 
 ## 结构
@@ -69,6 +69,8 @@ console.table(c)
 ## 配图
 
 `public/art/*.jpg`，16:10、1600×1000。缺图会自动退化成星座占位，不会破版。文件名与画面描述见 `public/art/README.md`。
+
+新增或替换原图后运行 `npm run art:build`（需要 ImageMagick），会生成 `*-640/960/1600.{webp,avif}`。随后把 `src/lib/asset.ts` 里的 `GH_REF` 升到新 tag 并推送该 tag；不要直接覆盖旧 tag，否则 CDN 缓存不会刷新。
 
 ## 陀螺仪
 

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { assetUrl } from '../lib/asset'
+import { captureImage, responsiveImgProps, ResponsiveSources } from './ResponsiveArt'
 
-const CARD_BACK_SRC = assetUrl('art/card-back.jpg')
+const CARD_BACK_SRC = 'art/card-back.jpg'
+const CARD_BACK_SIZES = '(max-width: 720px) 80vw, 420px'
 
 /**
  * 卡片背面：统一的穆夏风装饰图 + 中央文案。
@@ -10,14 +11,18 @@ const CARD_BACK_SRC = assetUrl('art/card-back.jpg')
 export function CardBack({ children }: { children?: ReactNode }) {
   return (
     <div className="card-back">
-      <img
-        src={CARD_BACK_SRC}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-      />
+      <picture>
+        <ResponsiveSources src={CARD_BACK_SRC} sizes={CARD_BACK_SIZES} />
+        <img
+          {...responsiveImgProps(CARD_BACK_SRC, CARD_BACK_SIZES)}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+          onLoad={(e) => captureImage(e.currentTarget)}
+        />
+      </picture>
       <div className="card-back-text">
         <span className="card-back-star" aria-hidden="true">
           ✦

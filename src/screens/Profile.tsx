@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FlipCard, useFlip } from '../components/FlipCard'
+import { captureImage, responsiveImgProps, ResponsiveSources } from '../components/ResponsiveArt'
 import type { Baby, Gender } from '../data/types'
-import { assetUrl } from '../lib/asset'
 import { ageText, seasonOf, termOf, YEAR_RANGE } from '../lib/birth'
 
 const ease = [0.22, 1, 0.36, 1] as const
+const PROFILE_SIZES = '(max-width: 720px) 80vw, 360px'
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const ITEM = 44
 
@@ -25,15 +26,19 @@ function GenderArt({ gender }: { gender: Gender }) {
         onToggle={toggle}
         label={`${gender} 插画`}
         front={
-          <motion.img
-            src={assetUrl(GENDER_ART[gender].src)}
-            alt={GENDER_ART[gender].alt}
-            loading="lazy"
-            decoding="async"
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease }}
-          />
+          <picture>
+            <ResponsiveSources src={GENDER_ART[gender].src} sizes={PROFILE_SIZES} />
+            <motion.img
+              {...responsiveImgProps(GENDER_ART[gender].src, PROFILE_SIZES)}
+              alt={GENDER_ART[gender].alt}
+              loading="lazy"
+              decoding="async"
+              onLoad={(e) => captureImage(e.currentTarget)}
+              initial={{ opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, ease }}
+            />
+          </picture>
         }
       />
     </div>

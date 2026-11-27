@@ -91,7 +91,7 @@ export function Lightbox({ item, onClose }: { item: LightboxItem | null; onClose
                 <span className="art-stage">
                   <span className="art-plane">
                     {item.src ? (
-                      <img src={item.src} alt={item.alt} />
+                      <img src={item.src} alt={item.alt} crossOrigin="anonymous" />
                     ) : (
                       <span className="lb-ph">
                         <PlaceholderArt item={item} large />
