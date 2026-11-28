@@ -6,8 +6,12 @@
     <meta name="theme-color" content="#070A16" />
     <meta name="description" content="12 个关于日常的小问题，读懂宝宝藏在细节里的天赋。" />
     <title>小小星图 · 读一张他未来的星图</title>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <!-- jsDelivr 仅在以 VITE_ASSET_BASE 方式引用时才使用；预连接成本极低，保留兜底 -->
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+    <!-- 首屏第一题配图：抢在 JS 执行前发请求，弱网省 ~500ms -->
+    <link rel="preload" as="image" href="./art/quiz/q01-960.avif" fetchpriority="high" />
+    <!-- 不支持 AVIF 的极老浏览器回退 WebP -->
+    <link rel="preload" as="image" href="./art/quiz/q01-960.webp" />
   </head>
   <body>
     <div id="root"></div>

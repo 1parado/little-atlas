@@ -35,6 +35,10 @@ jobs:
         env:
           VITE_BASE: /little-atlas/
 
+      # 原图 jpg 只是变体生成的源文件，浏览器不请求它们；剔除后部署包减小约 7MB
+      - name: Strip source JPGs from dist
+        run: find dist/art -name '*.jpg' -delete
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

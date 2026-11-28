@@ -35,7 +35,14 @@ export function ArtFrame({
   const ref = useTilt3D<HTMLDivElement>({ maxTilt: 7, enabled: tilt })
 
   useEffect(() => {
-    if (prefetchPoster && !failed) prefetchImage(artOriginal(art.src))
+    // 空闲时再预取 1600 海报图，避免和首屏/结果页内容抢带宽
+    if (!prefetchPoster || failed) return
+    const idle = window.requestIdleCallback ?? ((cb: IdleRequestCallback) => window.setTimeout(cb, 3000))
+    const handle = idle(() => prefetchImage(artOriginal(art.src)))
+    return () => {
+      if (typeof handle === 'number') window.cancelIdleCallback?.(handle)
+      else window.clearTimeout(handle)
+    }
   }, [art.src, prefetchPoster, failed])
 
   const open = () => {
