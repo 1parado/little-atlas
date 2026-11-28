@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Aurora } from './components/Aurora'
 import { Lightbox, type LightboxItem } from './components/Lightbox'
+import { GyroPrompt } from './components/TiltLayer'
 import { QUESTIONS } from './data/questions'
 import type { Answers, Baby } from './data/types'
 import { score } from './lib/scoring'
@@ -123,6 +124,7 @@ export default function App() {
   return (
     <div className="app" data-theme={isLight ? 'porcelain' : 'night'}>
       <Aurora />
+      <GyroPrompt />
 
       <AnimatePresence mode="wait" initial={false}>
         <Suspense fallback={<Page><div className="screen-loading" aria-label="加载中" /></Page>}>

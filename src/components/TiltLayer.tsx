@@ -78,8 +78,9 @@ export function TiltLayer({
 }
 
 /**
- * 一次性请求陀螺仪权限的按钮。
- * iOS 13+ 必须在点击的同步栈里调用，所以按钮自己处理。
+ * 陀螺仪启动入口。
+ * - 安卓 Chrome 无需授权：进入页面即自动启用（2.2s 内无数据会安静降级）
+ * - iOS 13+ 必须在用户手势里 requestPermission()：显示授权胶囊
  */
 export function GyroPrompt() {
   const [status, setStatus] = useState(gyro.status)
@@ -87,11 +88,21 @@ export function GyroPrompt() {
 
   useEffect(() => gyro.onStatus(setStatus) as unknown as () => void, [])
 
+  // 安卓：无权限门槛，直接启用；失败/无传感器则安静放弃
+  useEffect(() => {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    if (!isIOS && gyro.supported && gyro.status === 'idle') {
+      void gyro.enable()
+    }
+  }, [])
+
   const isTouch =
     typeof window !== 'undefined' &&
     window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
   if (!isTouch || dismissed || !gyro.supported) return null
+  // 安卓 auto-enable 后状态会离开 idle；只剩 iOS 需要点击授权
   if (status === 'active' || status === 'no-sensor' || status === 'unsupported') return null
 
   return (
