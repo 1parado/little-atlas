@@ -32,8 +32,7 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          VITE_BASE: /little-atlas/
+        # 自定义域名按根路径托管；相对路径 base 对 github.io 子路径同样正确解析
 
       # 原图 jpg 只是变体生成的源文件，浏览器不请求它们；剔除后部署包减小约 7MB
       - name: Strip source JPGs from dist
