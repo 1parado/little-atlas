@@ -1,19 +1,21 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Aurora } from './components/Aurora'
 import { Lightbox, type LightboxItem } from './components/Lightbox'
 import { QUESTIONS } from './data/questions'
 import type { Answers, Baby } from './data/types'
 import { score } from './lib/scoring'
 import { load, save } from './lib/storage'
-import { Analyzing } from './screens/Analyzing'
-import { Atlas } from './screens/Atlas'
-import { Breathing } from './screens/Breathing'
 import { Entrance } from './screens/Entrance'
-import { Poster } from './screens/Poster'
 import { Profile } from './screens/Profile'
 import { Quiz } from './screens/Quiz'
-import { Result } from './screens/Result'
+
+// 非首屏 screen 代码分割：首包只含星门/资料/答题，其余按需加载
+const Breathing = lazy(() => import('./screens/Breathing').then(m => ({ default: m.Breathing })))
+const Analyzing = lazy(() => import('./screens/Analyzing').then(m => ({ default: m.Analyzing })))
+const Result = lazy(() => import('./screens/Result').then(m => ({ default: m.Result })))
+const Poster = lazy(() => import('./screens/Poster').then(m => ({ default: m.Poster })))
+const Atlas = lazy(() => import('./screens/Atlas').then(m => ({ default: m.Atlas })))
 
 type Phase =
   | 'entrance'
@@ -123,6 +125,7 @@ export default function App() {
       <Aurora />
 
       <AnimatePresence mode="wait" initial={false}>
+        <Suspense fallback={<Page><div className="screen-loading" aria-label="加载中" /></Page>}>
         {phase === 'entrance' && (
           <Page key="entrance">
             <Entrance
@@ -208,6 +211,7 @@ export default function App() {
             />
           </Page>
         )}
+        </Suspense>
       </AnimatePresence>
 
       <Lightbox item={lightbox} onClose={() => setLightbox(null)} />

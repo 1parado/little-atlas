@@ -1,5 +1,14 @@
 import { motion } from 'framer-motion'
+import { useEffect } from 'react'
 import { Astrolabe } from '../components/Astrolabe'
+import { prefetchImage } from '../lib/imageCache'
+
+// 星门页空闲时预取资料页三张性别图（各约 50KB），用户点「开启星图」后即开即显
+const GENDER_PREFETCH = [
+  'art/gender-boy-960.avif',
+  'art/gender-girl-960.avif',
+  'art/gender-secret-960.avif',
+] as const
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -73,6 +82,14 @@ export function Entrance({
   onResume: () => void
   onExample: () => void
 }) {
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: IdleRequestCallback) => window.setTimeout(cb, 2000))
+    const handle = idle(() => GENDER_PREFETCH.forEach(src => prefetchImage(src)))
+    return () => {
+      if (typeof handle === 'number') window.cancelIdleCallback?.(handle)
+      else window.clearTimeout(handle)
+    }
+  }, [])
   return (
     <div className="screen landing">
       <div className="mucha-sheet">

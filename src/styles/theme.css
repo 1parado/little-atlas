@@ -1447,6 +1447,50 @@ img {
   user-select: none;
 }
 
+/* 弱网感知优化：图片加载完成前显示暗色渐变占位，到达后淡入 */
+.screen-loading {
+  display: grid;
+  place-items: center;
+  min-height: 60dvh;
+  color: rgba(243, 215, 166, 0.6);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+}
+
+.screen-loading::after {
+  content: '✦ 加载中';
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.q-art .art-fade,
+.art-plane .art-fade {
+  opacity: 0;
+  transition: opacity 420ms var(--ease-liquid);
+}
+
+.q-art .art-fade[data-loaded='true'],
+.art-plane .art-fade[data-loaded='true'] {
+  opacity: 1;
+}
+
+.q-art,
+.art-plane {
+  /* 占位：accent 感的暗色渐变，图未到时不是死白/死黑 */
+  background: linear-gradient(135deg, rgba(24, 31, 66, 0.9), rgba(43, 37, 76, 0.9));
+}
+
+.art-plane .art-fade {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 @media (max-height: 760px) {
   .q-card {
     padding: 12px 14px 16px;

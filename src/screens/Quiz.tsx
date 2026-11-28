@@ -5,7 +5,8 @@ import { QUESTIONS } from '../data/questions'
 import type { Answers } from '../data/types'
 
 const ease = [0.22, 1, 0.36, 1] as const
-const QUIZ_SIZES = '(max-width: 720px) 92vw, 520px'
+// 手机 92vw ≈ 345px，2x 屏 690px 内——选 640 档而非 960 档，单图 40KB→18KB
+const QUIZ_SIZES = '(max-width: 720px) 92vw, 400px'
 
 export function Quiz({
   index,
@@ -134,12 +135,17 @@ export function Quiz({
                 <ResponsiveSources src={`art/quiz/${q.id}.jpg`} sizes={QUIZ_SIZES} />
                 <img
                   {...responsiveImgProps(`art/quiz/${q.id}.jpg`, QUIZ_SIZES)}
+                  className="art-fade"
                   alt=""
                   aria-hidden="true"
                   draggable={false}
                   loading="lazy"
                   decoding="async"
-                  onLoad={(e) => captureImage(e.currentTarget)}
+                  data-loaded="false"
+                  onLoad={(e) => {
+                    e.currentTarget.dataset.loaded = 'true'
+                    captureImage(e.currentTarget)
+                  }}
                 />
               </picture>
             </div>

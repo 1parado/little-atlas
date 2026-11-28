@@ -6,6 +6,7 @@ import type { Baby, Gender } from '../data/types'
 import { ageText, seasonOf, termOf, YEAR_RANGE } from '../lib/birth'
 
 const ease = [0.22, 1, 0.36, 1] as const
+// 手机 80vw ≈ 300px，2x 屏 600px 内——选 640 档而非 960 档
 const PROFILE_SIZES = '(max-width: 720px) 80vw, 360px'
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const ITEM = 44

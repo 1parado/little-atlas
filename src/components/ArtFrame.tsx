@@ -72,10 +72,15 @@ export function ArtFrame({
                 <ResponsiveSources src={art.src} sizes={ART_SIZES} />
                 <img
                   {...responsiveImgProps(art.src, ART_SIZES)}
+                  className="art-fade"
                   alt={art.alt}
                   loading="lazy"
                   decoding="async"
-                  onLoad={(e) => captureImage(e.currentTarget)}
+                  data-loaded="false"
+                  onLoad={(e) => {
+                    e.currentTarget.dataset.loaded = 'true'
+                    captureImage(e.currentTarget)
+                  }}
                   onError={() => setFailed(true)}
                 />
               </picture>

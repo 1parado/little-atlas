@@ -15,12 +15,17 @@ export function CardBack({ children }: { children?: ReactNode }) {
         <ResponsiveSources src={CARD_BACK_SRC} sizes={CARD_BACK_SIZES} />
         <img
           {...responsiveImgProps(CARD_BACK_SRC, CARD_BACK_SIZES)}
+          className="art-fade"
           alt=""
           aria-hidden="true"
           draggable={false}
           loading="lazy"
           decoding="async"
-          onLoad={(e) => captureImage(e.currentTarget)}
+          data-loaded="false"
+          onLoad={(e) => {
+            e.currentTarget.dataset.loaded = 'true'
+            captureImage(e.currentTarget)
+          }}
         />
       </picture>
       <div className="card-back-text">
