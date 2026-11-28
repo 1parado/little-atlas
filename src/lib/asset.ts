@@ -11,9 +11,10 @@
 
 const GH_OWNER = '1parado'
 const GH_REPO = 'little-atlas'
-/** 图片版本 tag。改图后升 tag，避免 @main 分支缓存漂移。 */
+/** 图片版本 tag，仅在通过 VITE_ASSET_BASE 引用 jsDelivr 时使用。改图后升 tag，避免 @main 分支缓存漂移。 */
 const GH_REF = 'art-v1'
-const CDN_BASE = `https://cdn.jsdelivr.net/gh/${GH_OWNER}/${GH_REPO}@${GH_REF}/public`
+/** 部署在 GitHub Pages 时可用：jsDelivr 加速地址（VITE_ASSET_BASE 手动引用） */
+export const CDN_BASE = `https://cdn.jsdelivr.net/gh/${GH_OWNER}/${GH_REPO}@${GH_REF}/public`
 
 export const ART_WIDTHS = [640, 960, 1600] as const
 export type ArtWidth = (typeof ART_WIDTHS)[number]
@@ -23,7 +24,9 @@ function baseUrl(): string {
   const localBase = import.meta.env.VITE_ASSET_BASE as string | undefined
   if (import.meta.env.DEV) return import.meta.env.BASE_URL.replace(/\/$/, '')
   if (localBase) return localBase.replace(/\/$/, '')
-  return CDN_BASE
+  // 默认生产环境走站点自身目录（全站部署在 EdgeOne 等国内可达托管时图片同域加载最快）；
+  // 仅部署到 GitHub Pages 时设置 VITE_ASSET_BASE 指向 jsDelivr 以获得加速
+  return import.meta.env.BASE_URL.replace(/\/$/, '')
 }
 
 function cleanPath(path: string): string {
