@@ -2,8 +2,8 @@
  * 图片地址统一入口。
  *
  * - 本地开发：走项目内 /art/...，改图即时生效
- * - 生产构建：默认走 jsDelivr，引用固定的 art-v1 tag，不再跟随 @main
- * - 自定义源：设置 VITE_ASSET_BASE 可覆盖（例如自建 CDN），不影响响应式变体逻辑
+ * - 生产构建：默认走站点自身目录（同域加载最快）
+ * - 如需切换到 jsDelivr：设置 VITE_ASSET_BASE=https://cdn.jsdelivr.net/gh/1parado/little-atlas@art-v1/public
  *
  * 每张 jpg 都有 640/960/1600 三种宽度的 WebP 与 AVIF；
  * 运行 `npm run art:build` 可重新生成。更新图片后请升级 GH_REF 并推送对应 tag。
